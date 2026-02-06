@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>操作记录器</title>
+    <link rel="stylesheet" href="styles/popup.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📝 操作记录器</h1>
+            <div class="version">v1.0.0</div>
+        </header>
+
+        <div class="status-container">
+            <div id="statusIndicator" class="status-indicator status-ready"></div>
+            <div id="statusText" class="status-text">准备就绪</div>
+            <div id="stepCount" class="step-count">0 步</div>
+        </div>
+
+        <div class="control-panel">
+            <div class="button-group">
+                <button id="startBtn" class="btn btn-success">
+                    <span class="btn-icon">▶</span>
+                    <span class="btn-text">开始录制</span>
+                </button>
+                <button id="pauseBtn" class="btn btn-warning" disabled>
+                    <span class="btn-icon">⏸</span>
+                    <span class="btn-text">暂停</span>
+                </button>
+                <button id="stopBtn" class="btn btn-danger" disabled>
+                    <span class="btn-icon">⏹</span>
+                    <span class="btn-text">停止</span>
+                </button>
+            </div>
+
+            <div class="button-group">
+                <button id="screenshotBtn" class="btn btn-info">
+                    <span class="btn-icon">📸</span>
+                    <span class="btn-text">截图</span>
+                </button>
+                <button id="noteBtn" class="btn btn-secondary">
+                    <span class="btn-icon">📝</span>
+                    <span class="btn-text">备注</span>
+                </button>
+                <button id="clearBtn" class="btn btn-outline">
+                    <span class="btn-icon">🗑️</span>
+                    <span class="btn-text">清空</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="settings-panel">
+            <h3>⚙️ 设置</h3>
+            <div class="settings-grid">
+                <label class="setting-item">
+                    <input type="checkbox" id="autoScreenshot" checked>
+                    <span class="setting-label">自动截图</span>
+                    <span class="setting-desc">关键操作自动截图</span>
+                </label>
+                <label class="setting-item">
+                    <input type="checkbox" id="recordClicks" checked>
+                    <span class="setting-label">记录点击</span>
+                    <span class="setting-desc">记录鼠标点击事件</span>
+                </label>
+                <label class="setting-item">
+                    <input type="checkbox" id="recordInputs" checked>
+                    <span class="setting-label">记录输入</span>
+                    <span class="setting-desc">记录表单输入内容</span>
+                </label>
+                <label class="setting-item">
+                    <input type="checkbox" id="recordNavigation" checked>
+                    <span class="setting-label">记录导航</span>
+                    <span class="setting-desc">记录页面跳转</span>
+                </label>
+                <label class="setting-item">
+                    <input type="checkbox" id="recordErrors" checked>
+                    <span class="setting-label">记录错误</span>
+                    <span class="setting-desc">记录JavaScript错误</span>
+                </label>
+                <label class="setting-item">
+                    <input type="checkbox" id="highlightElement" checked>
+                    <span class="setting-label">高亮元素</span>
+                    <span class="setting-desc">录制时高亮操作元素</span>
+                </label>
+            </div>
+
+            <div class="quality-setting">
+                <label for="imageQuality">截图质量:</label>
+                <select id="imageQuality">
+                    <option value="0.5">低 (50%)</option>
+                    <option value="0.7" selected>中 (70%)</option>
+                    <option value="0.9">高 (90%)</option>
+                    <option value="1.0">最高 (100%)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="export-panel">
+            <h3>📤 导出文档</h3>
+            <div class="export-buttons">
+                <button id="exportWord" class="export-btn word-btn">
+                    <span class="export-icon">📄</span>
+                    <span class="export-text">Word</span>
+                </button>
+                <button id="exportPDF" class="export-btn pdf-btn">
+                    <span class="export-icon">📑</span>
+                    <span class="export-text">PDF</span>
+                </button>
+                <button id="exportMarkdown" class="export-btn md-btn">
+                    <span class="export-icon">📝</span>
+                    <span class="export-text">Markdown</span>
+                </button>
+                <button id="exportHTML" class="export-btn html-btn">
+                    <span class="export-icon">🌐</span>
+                    <span class="export-text">HTML</span>
+                </button>
+            </div>
+
+            <div class="export-options">
+                <label>
+                    <input type="checkbox" id="includeScreenshots" checked>
+                    包含截图
+                </label>
+                <label>
+                    <input type="checkbox" id="includeMetadata" checked>
+                    包含元数据
+                </label>
+                <label>
+                    <input type="checkbox" id="compressImages" checked>
+                    压缩图片
+                </label>
+            </div>
+        </div>
+
+        <div class="history-panel">
+            <div class="history-header">
+                <h3>📚 历史记录</h3>
+                <button id="refreshHistory" class="icon-btn" title="刷新">
+                    🔄
+                </button>
+            </div>
+            <div id="historyList" class="history-list">
+                <!-- 历史记录会动态加载到这里 -->
+                <div class="empty-history">暂无历史记录</div>
+            </div>
+        </div>
+
+        <div class="current-session">
+            <h3>📋 当前会话</h3>
+            <div id="sessionName" class="session-name">未开始录制</div>
+            <div class="session-info">
+                <span>开始时间: <span id="sessionTime">--:--:--</span></span>
+                <span>持续时间: <span id="sessionDuration">00:00:00</span></span>
+            </div>
+        </div>
+
+        <div class="footer">
+            <button id="helpBtn" class="footer-btn">❓ 帮助</button>
+            <button id="settingsBtn" class="footer-btn">⚙️ 高级设置</button>
+            <button id="aboutBtn" class="footer-btn">ℹ️ 关于</button>
+        </div>
+    </div>
+
+    <!-- 添加备注对话框 -->
+    <div id="noteDialog" class="dialog">
+        <div class="dialog-content">
+            <h3>添加备注</h3>
+            <textarea id="noteText" placeholder="请输入备注内容..." rows="4"></textarea>
+            <div class="dialog-buttons">
+                <button id="noteCancel" class="btn btn-outline">取消</button>
+                <button id="noteSave" class="btn btn-success">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 高级设置对话框 -->
+    <div id="settingsDialog" class="dialog">
+        <div class="dialog-content">
+            <h3>高级设置</h3>
+            <div class="advanced-settings">
+                <div class="setting-row">
+                    <label for="maxSteps">最大步骤数:</label>
+                    <input type="number" id="maxSteps" min="10" max="10000" value="1000">
+                </div>
+                <div class="setting-row">
+                    <label for="maxSessions">保存历史会话数:</label>
+                    <input type="number" id="maxSessions" min="1" max="100" value="50">
+                </div>
+                <div class="setting-row">
+                    <label for="screenshotDelay">截图延迟(ms):</label>
+                    <input type="number" id="screenshotDelay" min="0" max="5000" value="300">
+                </div>
+                <div class="setting-row">
+                    <label for="storageQuota">存储配额(MB):</label>
+                    <input type="number" id="storageQuota" min="10" max="500" value="100">
+                </div>
+                <div class="setting-row">
+                    <label>
+                        <input type="checkbox" id="autoSave" checked>
+                        自动保存会话
+                    </label>
+                </div>
+                <div class="setting-row">
+                    <label>
+                        <input type="checkbox" id="enableHotkeys" checked>
+                        启用快捷键
+                    </label>
+                </div>
+            </div>
+            <div class="dialog-buttons">
+                <button id="settingsCancel" class="btn btn-outline">取消</button>
+                <button id="settingsSave" class="btn btn-success">保存</button>
+                <button id="settingsReset" class="btn btn-danger">重置</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 关于对话框 -->
+    <div id="aboutDialog" class="dialog">
+        <div class="dialog-content">
+            <h3>关于操作记录器</h3>
+            <div class="about-content">
+                <p><strong>版本:</strong> 1.0.0</p>
+                <p><strong>功能:</strong></p>
+                <ul>
+                    <li>记录浏览器操作步骤</li>
+                    <li>自动和手动截图</li>
+                    <li>支持多种文档格式导出</li>
+                    <li>历史记录管理</li>
+                </ul>
+                <p><strong>支持格式:</strong> Word, PDF, Markdown, HTML</p>
+                <p><strong>快捷键:</strong></p>
+                <ul>
+                    <li>Ctrl+Shift+S: 开始/停止录制</li>
+                    <li>Ctrl+Shift+P: 暂停/继续</li>
+                    <li>Ctrl+Shift+C: 截图</li>
+                </ul>
+            </div>
+            <div class="dialog-buttons">
+                <button id="aboutClose" class="btn btn-primary">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

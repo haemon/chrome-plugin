@@ -1,0 +1,320 @@
+/* 操作记录器样式 - 用于页面内元素 */
+
+/* 高亮样式 */
+.recorder-highlight {
+    position: absolute !important;
+    border: 3px solid #ff0000 !important;
+    background-color: rgba(255, 0, 0, 0.1) !important;
+    pointer-events: none !important;
+    z-index: 999998 !important;
+    box-shadow: 0 0 10px rgba(255, 0, 0, 0.5) !important;
+    animation: recorder-highlight-pulse 2s ease-in-out infinite !important;
+    transition: all 0.3s ease !important;
+}
+
+@keyframes recorder-highlight-pulse {
+    0%, 100% {
+        opacity: 0.8;
+        box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+    }
+    50% {
+        opacity: 1;
+        box-shadow: 0 0 20px rgba(255, 0, 0, 0.8);
+    }
+}
+
+/* 录制指示器 */
+.recorder-indicator {
+    position: fixed !important;
+    top: 10px !important;
+    right: 10px !important;
+    z-index: 999999 !important;
+    padding: 8px 16px !important;
+    background: rgba(231, 76, 60, 0.9) !important;
+    color: white !important;
+    border-radius: 20px !important;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-size: 12px !important;
+    font-weight: bold !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3) !important;
+    animation: recorder-indicator-pulse 1.5s infinite !important;
+}
+
+.recorder-indicator.paused {
+    background: rgba(243, 156, 18, 0.9) !important;
+    animation: none !important;
+}
+
+@keyframes recorder-indicator-pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+}
+
+.recorder-indicator::before {
+    content: '' !important;
+    display: inline-block !important;
+    width: 8px !important;
+    height: 8px !important;
+    background: white !important;
+    border-radius: 50% !important;
+    animation: recorder-dot-pulse 1s infinite !important;
+}
+
+.recorder-indicator.paused::before {
+    animation: none !important;
+    background: #f1c40f !important;
+}
+
+@keyframes recorder-dot-pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.2);
+    }
+}
+
+/* 录制控制面板 */
+.recorder-control-panel {
+    position: fixed !important;
+    bottom: 20px !important;
+    right: 20px !important;
+    z-index: 999999 !important;
+    background: white !important;
+    border-radius: 10px !important;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2) !important;
+    padding: 15px !important;
+    min-width: 200px !important;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif !important;
+    display: none !important;
+}
+
+.recorder-control-panel.visible {
+    display: block !important;
+}
+
+.recorder-control-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    margin-bottom: 10px !important;
+    padding-bottom: 10px !important;
+    border-bottom: 1px solid #eee !important;
+}
+
+.recorder-control-title {
+    font-weight: bold !important;
+    font-size: 14px !important;
+    color: #2c3e50 !important;
+}
+
+.recorder-control-close {
+    background: none !important;
+    border: none !important;
+    font-size: 18px !important;
+    cursor: pointer !important;
+    color: #95a5a6 !important;
+    padding: 0 5px !important;
+}
+
+.recorder-control-close:hover {
+    color: #e74c3c !important;
+}
+
+.recorder-control-buttons {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+}
+
+.recorder-control-btn {
+    padding: 8px 12px !important;
+    border: none !important;
+    border-radius: 6px !important;
+    cursor: pointer !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    transition: all 0.2s !important;
+}
+
+.recorder-control-btn:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1) !important;
+}
+
+.recorder-control-btn.start {
+    background: #27ae60 !important;
+    color: white !important;
+}
+
+.recorder-control-btn.stop {
+    background: #e74c3c !important;
+    color: white !important;
+}
+
+.recorder-control-btn.pause {
+    background: #f39c12 !important;
+    color: white !important;
+}
+
+.recorder-control-btn.screenshot {
+    background: #3498db !important;
+    color: white !important;
+}
+
+.recorder-control-btn.note {
+    background: #9b59b6 !important;
+    color: white !important;
+}
+
+/* 步骤计数器 */
+.recorder-step-counter {
+    position: fixed !important;
+    top: 50px !important;
+    right: 10px !important;
+    z-index: 999997 !important;
+    background: rgba(52, 152, 219, 0.9) !important;
+    color: white !important;
+    padding: 6px 12px !important;
+    border-radius: 15px !important;
+    font-size: 11px !important;
+    font-weight: bold !important;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+
+/* 截图预览 */
+.recorder-screenshot-preview {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    z-index: 1000000 !important;
+    max-width: 90% !important;
+    max-height: 90% !important;
+    border: 3px solid #3498db !important;
+    border-radius: 10px !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3) !important;
+    animation: recorder-screenshot-appear 0.3s ease-out !important;
+}
+
+@keyframes recorder-screenshot-appear {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+/* 加载动画 */
+.recorder-loading {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    z-index: 1000000 !important;
+    background: rgba(0,0,0,0.8) !important;
+    color: white !important;
+    padding: 20px 30px !important;
+    border-radius: 10px !important;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+}
+
+.recorder-loading-spinner {
+    width: 20px !important;
+    height: 20px !important;
+    border: 3px solid rgba(255,255,255,0.3) !important;
+    border-top-color: white !important;
+    border-radius: 50% !important;
+    animation: recorder-loading-spin 1s linear infinite !important;
+}
+
+@keyframes recorder-loading-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* 工具提示 */
+.recorder-tooltip {
+    position: absolute !important;
+    z-index: 1000001 !important;
+    background: #2c3e50 !important;
+    color: white !important;
+    padding: 8px 12px !important;
+    border-radius: 6px !important;
+    font-size: 12px !important;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif !important;
+    max-width: 300px !important;
+    pointer-events: none !important;
+    animation: recorder-tooltip-appear 0.2s ease-out !important;
+}
+
+.recorder-tooltip::after {
+    content: '' !important;
+    position: absolute !important;
+    bottom: -5px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    border-left: 5px solid transparent !important;
+    border-right: 5px solid transparent !important;
+    border-top: 5px solid #2c3e50 !important;
+}
+
+@keyframes recorder-tooltip-appear {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 禁用选择 */
+.recorder-no-select {
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    .recorder-indicator {
+        top: 5px !important;
+        right: 5px !important;
+        font-size: 10px !important;
+        padding: 6px 12px !important;
+    }
+    
+    .recorder-step-counter {
+        top: 40px !important;
+        right: 5px !important;
+        font-size: 10px !important;
+        padding: 4px 8px !important;
+    }
+    
+    .recorder-control-panel {
+        bottom: 10px !important;
+        right: 10px !important;
+        left: 10px !important;
+        min-width: auto !important;
+    }
+}

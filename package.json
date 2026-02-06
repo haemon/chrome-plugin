@@ -1,0 +1,24 @@
+{
+  "name": "system-recorder-extension",
+  "version": "1.0.0",
+  "description": "Chrome extension for recording system operations and generating documentation",
+  "main": "background.js",
+  "scripts": {
+    "build": "echo 'Building extension...'",
+    "test": "echo 'No tests specified'",
+    "lint": "eslint .",
+    "package": "zip -r system-recorder-extension.zip . -x '*.git*' 'node_modules/*' '*.md' 'package.json' 'package-lock.json'"
+  },
+  "keywords": [
+    "chrome-extension",
+    "recorder",
+    "screenshot",
+    "documentation",
+    "automation"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "eslint": "^8.0.0"
+  }
+}
