@@ -109,10 +109,9 @@ class DocumentExporter {
         return targetInfo;
     }
 
-    // 生成截图Markdown
+    // 生成截图Markdown（与 HTML 一致，仅允许安全的 data:image base64 URL）
     generateScreenshotMarkdown(screenshotData, stepNumber) {
-        // 如果是data URL，直接嵌入
-        if (screenshotData.startsWith('data:image')) {
+        if (this.isSafeDataImageUrl(screenshotData)) {
             return `**截图:**\n![步骤${stepNumber}截图](${screenshotData})\n\n`;
         }
         return '';
@@ -322,7 +321,7 @@ class DocumentExporter {
             metadata += `<div><strong>持续时间:</strong> ${this.formatDuration(duration)}</div>`;
         }
         metadata += `<div><strong>总步骤数:</strong> ${session.totalSteps || session.steps.length}</div>`;
-        metadata += `<div><strong>页面URL:</strong><br><small>${session.url}</small></div>`;
+        metadata += `<div><strong>页面URL:</strong><br><small>${this.escapeHtml(session.url)}</small></div>`;
         metadata += `<div><strong>页面标题:</strong><br><small>${this.escapeHtml(session.title)}</small></div>`;
         
         metadata += '</div>';
@@ -352,8 +351,8 @@ class DocumentExporter {
                 stepHTML += `<div class="code-block">${JSON.stringify(step.data.details, null, 2)}</div>`;
             }
             
-            // 截图
-            if (options.includeScreenshots !== false && step.data?.screenshot) {
+            // 截图（仅允许安全的 data:image  URL，防止 XSS）
+            if (options.includeScreenshots !== false && step.data?.screenshot && this.isSafeDataImageUrl(step.data.screenshot)) {
                 stepHTML += `<img src="${step.data.screenshot}" class="screenshot" alt="步骤${index + 1}截图">`;
             }
             
@@ -385,60 +384,23 @@ class DocumentExporter {
         return html;
     }
 
-    // 导出PDF
+    // 导出PDF（功能开发中，避免下载无效文件）
     async exportPDF(session, options) {
-        try {
-            // 这里使用PDF库生成PDF
-            // 由于PDF生成较复杂，这里返回一个简化版本
-            // 实际实现需要使用pdf-lib等库
-            
-            const htmlContent = await this.exportHTML(session, options);
-            const pdfContent = await this.generatePDFFromHTML(htmlContent.content);
-            
-            return {
-                content: pdfContent,
-                filename: `${this.sanitizeFilename(session.name)}.pdf`,
-                mimeType: 'application/pdf'
-            };
-        } catch (error) {
-            // 如果PDF生成失败，返回错误信息
-            throw new Error('PDF生成失败: ' + error.message);
-        }
+        throw new Error('PDF 导出功能开发中，请先使用 HTML 或 Markdown 导出');
     }
 
-    // 从HTML生成PDF（简化版）
+    // 从HTML生成PDF（预留，待使用 pdf-lib 等库实现）
     async generatePDFFromHTML(htmlContent) {
-        // 这里应该使用pdf-lib或jsPDF等库
-        // 由于复杂性，这里返回一个占位符
-        // 实际项目中需要实现完整的PDF生成逻辑
-        
         return new Blob([htmlContent], { type: 'application/pdf' });
     }
 
-    // 导出Word
+    // 导出Word（功能开发中，避免下载无效文件）
     async exportWord(session, options) {
-        try {
-            // 这里使用docx库生成Word文档
-            // 由于复杂性，这里返回一个简化版本
-            
-            const docxContent = await this.generateDOCX(session, options);
-            
-            return {
-                content: docxContent,
-                filename: `${this.sanitizeFilename(session.name)}.docx`,
-                mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-            };
-        } catch (error) {
-            throw new Error('Word文档生成失败: ' + error.message);
-        }
+        throw new Error('Word 导出功能开发中，请先使用 HTML 或 Markdown 导出');
     }
 
-    // 生成DOCX（简化版）
+    // 生成DOCX（预留，待使用 docx 库实现）
     async generateDOCX(session, options) {
-        // 这里应该使用docx库
-        // 实际项目中需要实现完整的Word生成逻辑
-        
-        // 暂时返回Markdown内容作为占位符
         const markdown = await this.exportMarkdown(session, options);
         return markdown.content;
     }
@@ -453,6 +415,12 @@ class DocumentExporter {
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
+    }
+
+    /** 仅允许 data:image/...;base64,... 格式，防止 XSS 与异常内容 */
+    isSafeDataImageUrl(str) {
+        if (!str || typeof str !== 'string') return false;
+        return /^data:image\/[a-z+]+;base64,[A-Za-z0-9+/=]+$/i.test(str.trim());
     }
 
     formatDuration(seconds) {

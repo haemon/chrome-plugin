@@ -179,6 +179,7 @@ function showToast(message, type = 'info') {
         }, 300);
     }, 3000);
 }
+window.showToast = showToast; // 供同隔离环境的 recorder.js 调用
 
 // 添加CSS动画
 if (!document.getElementById('toast-animations')) {
@@ -209,13 +210,4 @@ if (!document.getElementById('toast-animations')) {
     document.head.appendChild(style);
 }
 
-// 监听录制事件并显示提示
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-    if (message.type === 'RECORDING_STARTED') {
-        showToast('录制已开始', 'success');
-    } else if (message.type === 'RECORDING_STOPPED') {
-        showToast('录制已停止', 'info');
-    } else if (message.type === 'STEP_ADDED') {
-        // 可选：显示步骤添加提示
-    }
-});
+// 录制开始/停止的 toast 已在 recorder.js 内直接调用 showToast，此处不再重复监听

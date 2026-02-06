@@ -1,4 +1,13 @@
 // 弹出窗口主逻辑
+
+/** 转义 HTML 防止 XSS（用于历史列表等动态内容） */
+function escapeHtml(str) {
+    if (str == null) return '';
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
 class PopupController {
     constructor() {
         this.isRecording = false;
@@ -26,9 +35,10 @@ class PopupController {
                 active: true, 
                 currentWindow: true 
             });
-            this.currentTabId = tab.id;
+            this.currentTabId = tab ? tab.id : null;
         } catch (error) {
             console.error('获取标签页失败:', error);
+            this.currentTabId = null;
         }
     }
 
@@ -154,7 +164,7 @@ class PopupController {
             } else if (message.type === 'RECORDING_STARTED') {
                 this.isRecording = true;
                 this.isPaused = false;
-                this.startTime = new Date(message.startTime);
+                this.startTime = message.startTime != null ? new Date(message.startTime) : new Date();
                 this.updateUI();
             } else if (message.type === 'RECORDING_STOPPED') {
                 this.isRecording = false;
@@ -179,10 +189,10 @@ class PopupController {
         }
 
         try {
-            // 注入内容脚本（如果尚未注入）
+            // 注入内容脚本（exporter.js 需在 recorder.js 之前，因 recorder 依赖 DocumentExporter）
             await chrome.scripting.executeScript({
                 target: { tabId: this.currentTabId },
-                files: ['recorder.js']
+                files: ['exporter.js', 'recorder.js']
             });
 
             const sessionName = prompt('请输入会话名称（可选）:', 
@@ -199,7 +209,7 @@ class PopupController {
                 this.isPaused = false;
                 this.startTime = new Date();
                 this.updateUI();
-                this.updateSessionInfo(response.sessionName);
+                this.updateSessionInfo(response.session?.name);
                 this.showNotification('录制已开始', 'success');
             }
         } catch (error) {
@@ -391,9 +401,9 @@ class PopupController {
             sessions.sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
 
             historyList.innerHTML = sessions.slice(0, 10).map((session, index) => `
-                <div class="history-item" data-session-id="${session.id}">
+                <div class="history-item" data-session-id="${escapeHtml(session.id)}">
                     <div class="session-title">
-                        <span>${session.name}</span>
+                        <span>${escapeHtml(session.name)}</span>
                         <span class="session-steps">${session.steps?.length || 0}步</span>
                     </div>
                     <div class="session-meta">
@@ -412,10 +422,9 @@ class PopupController {
         }
     }
 
-    // 加载历史会话
+    // 加载历史会话（暂不支持恢复录制，仅支持查看列表与导出）
     async loadSession(sessionId) {
-        // 实现加载历史会话的逻辑
-        alert('加载历史会话功能开发中...');
+        this.showNotification('暂不支持加载历史会话，仅支持查看列表。您可导出为文档后查看。', 'info');
     }
 
     // 显示帮助
@@ -517,11 +526,13 @@ Ctrl+Shift+C: 手动截图
             if (this.isPaused) {
                 statusIndicator.className = 'status-indicator status-paused';
                 statusText.textContent = '录制已暂停';
-                pauseBtn.innerHTML = '<span class="btn-icon">▶</span><span class="btn-text">继续</span>';
+                pauseBtn.querySelector('.btn-icon').textContent = '▶';
+                pauseBtn.querySelector('.btn-text').textContent = '继续';
             } else {
                 statusIndicator.className = 'status-indicator status-recording';
                 statusText.textContent = '录制中...';
-                pauseBtn.innerHTML = '<span class="btn-icon">⏸</span><span class="btn-text">暂停</span>';
+                pauseBtn.querySelector('.btn-icon').textContent = '⏸';
+                pauseBtn.querySelector('.btn-text').textContent = '暂停';
             }
             startBtn.disabled = true;
             pauseBtn.disabled = false;

@@ -83,8 +83,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 function handleRecordingStarted(message, sender) {
     console.log('录制开始:', message.sessionName);
     
-    // 更新扩展图标状态
-    updateIconState('recording', sender.tab.id);
+    // 更新扩展图标状态（消息可能来自非 tab 环境，需判空）
+    updateIconState('recording', sender.tab?.id ?? null);
     
     // 发送通知
     sendNotification('录制已开始', `正在录制: ${message.sessionName}`);
@@ -94,8 +94,8 @@ function handleRecordingStarted(message, sender) {
 function handleRecordingStopped(message, sender) {
     console.log('录制停止:', message.session?.name);
     
-    // 更新扩展图标状态
-    updateIconState('default', sender.tab.id);
+    // 更新扩展图标状态（消息可能来自非 tab 环境，需判空）
+    updateIconState('default', sender.tab?.id ?? null);
     
     // 发送通知
     sendNotification('录制已停止', `已完成录制: ${message.session?.name}`);
@@ -224,8 +224,8 @@ async function cleanupOldData() {
     }
 }
 
-// 定期清理
-setInterval(cleanupOldData, 24 * 60 * 60 * 1000); // 每天清理一次
+// 定期清理（保存 timer id，SW 重建时自动释放，无需 clearInterval）
+const cleanupTimerId = setInterval(cleanupOldData, 24 * 60 * 60 * 1000); // 每天清理一次
 
 // 监听标签页更新
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
@@ -235,30 +235,27 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
     }
 });
 
-// 监听快捷键命令
-chrome.commands.onCommand.addListener((command) => {
-    console.log('快捷键命令:', command);
-    
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-        if (tabs.length === 0) return;
-        
-        const tab = tabs[0];
-        
-        switch (command) {
-            case 'start-stop-recording':
-                chrome.tabs.sendMessage(tab.id, { type: 'TOGGLE_RECORDING' });
-                break;
-                
-            case 'toggle-pause':
-                chrome.tabs.sendMessage(tab.id, { type: 'TOGGLE_PAUSE' });
-                break;
-                
-            case 'take-screenshot':
-                chrome.tabs.sendMessage(tab.id, { type: 'TAKE_SCREENSHOT' });
-                break;
-        }
+// 监听快捷键命令（需在 manifest 的 commands 中声明后才可用）
+if (typeof chrome !== 'undefined' && chrome.commands && chrome.commands.onCommand) {
+    chrome.commands.onCommand.addListener((command) => {
+        console.log('快捷键命令:', command);
+        chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+            if (tabs.length === 0) return;
+            const tab = tabs[0];
+            switch (command) {
+                case 'start-stop-recording':
+                    chrome.tabs.sendMessage(tab.id, { type: 'TOGGLE_RECORDING' });
+                    break;
+                case 'toggle-pause':
+                    chrome.tabs.sendMessage(tab.id, { type: 'TOGGLE_PAUSE' });
+                    break;
+                case 'take-screenshot':
+                    chrome.tabs.sendMessage(tab.id, { type: 'TAKE_SCREENSHOT' });
+                    break;
+            }
+        });
     });
-});
+}
 
 // 监听存储变化
 chrome.storage.onChanged.addListener((changes, namespace) => {
@@ -267,13 +264,12 @@ chrome.storage.onChanged.addListener((changes, namespace) => {
     }
 });
 
-// 错误处理
-process.on('uncaughtException', (error) => {
-    console.error('未捕获的异常:', error);
-});
-
-process.on('unhandledRejection', (reason, promise) => {
-    console.error('未处理的Promise拒绝:', reason);
-});
+// 错误处理（Service Worker 环境无 process，使用 self）
+self.onunhandledrejection = (event) => {
+    console.error('未处理的Promise拒绝:', event.reason);
+};
+self.onerror = (message, source, lineno, colno, error) => {
+    console.error('未捕获的异常:', error || message);
+};
 
 console.log('操作记录器后台服务已就绪');

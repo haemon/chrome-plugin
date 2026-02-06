@@ -111,6 +111,11 @@ class OperationRecorder {
             stepCount: this.steps.length
         });
 
+        // 当前页面内直接显示 toast（content 与 recorder 同页，消息不会回传）
+        if (typeof window.showToast === 'function') {
+            window.showToast('录制已开始', 'success');
+        }
+
         return {
             success: true,
             session: this.currentSession
@@ -398,7 +403,7 @@ class OperationRecorder {
     // 创建步骤
     createStep(type, description, data = null) {
         return {
-            id: Date.now() + Math.random().toString(36).substr(2, 9),
+            id: Date.now() + Math.random().toString(36).slice(2, 11),
             timestamp: new Date(),
             type,
             description,
@@ -675,8 +680,11 @@ class OperationRecorder {
     // 获取XPath
     getXPath(element) {
         if (!element) return null;
-        if (element.id) return `//*[@id="${element.id}"]`;
-        
+        if (element.id) {
+            const escapedId = String(element.id).replace(/"/g, '\\"');
+            return `//*[@id="${escapedId}"]`;
+        }
+
         const segments = [];
         while (element && element.nodeType === Node.ELEMENT_NODE) {
             let index = 0;
@@ -720,7 +728,8 @@ class OperationRecorder {
             const attributes = ['name', 'type', 'placeholder', 'title', 'alt'];
             for (const attr of attributes) {
                 if (element[attr]) {
-                    selector += `[${attr}="${element[attr]}"]`;
+                    const val = String(element[attr]).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+                    selector += `[${attr}="${val}"]`;
                     break;
                 }
             }
@@ -735,7 +744,7 @@ class OperationRecorder {
     // 截断文本
     truncateText(text, maxLength) {
         if (!text || text.length <= maxLength) return text;
-        return text.substr(0, maxLength) + '...';
+        return text.slice(0, maxLength) + '...';
     }
 
     // 暂停录制
@@ -783,6 +792,11 @@ class OperationRecorder {
         this.sendMessage('RECORDING_STOPPED', {
             session: this.currentSession
         });
+
+        // 当前页面内直接显示 toast
+        if (typeof window.showToast === 'function') {
+            window.showToast('录制已停止', 'info');
+        }
 
         return {
             success: true,

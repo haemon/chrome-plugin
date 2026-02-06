@@ -3,17 +3,8 @@
   "name": "System Operation Recorder",
   "version": "1.0.0",
   "description": "记录浏览器操作步骤并生成文档",
-  "permissions": [
-    "activeTab",
-    "storage",
-    "scripting",
-    "downloads",
-    "notifications",
-    "clipboardWrite"
-  ],
-  "host_permissions": [
-    "<all_urls>"
-  ],
+  "permissions": ["activeTab", "storage", "scripting", "downloads", "notifications", "clipboardWrite"],
+  "host_permissions": ["<all_urls>"],
   "action": {
     "default_popup": "popup.html",
     "default_title": "操作记录器",
@@ -24,17 +15,12 @@
     }
   },
   "background": {
-    "service_worker": "background.js",
-    "type": "module"
+    "service_worker": "background.js"
   },
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": [
-        "lib/jsZip.min.js",
-        "lib/html2canvas.min.js",
-        "content.js"
-      ],
+      "js": ["lib/jszip.min.js", "lib/html2canvas.min.js", "content.js"],
       "css": ["styles/recorder.css"]
     }
   ],
